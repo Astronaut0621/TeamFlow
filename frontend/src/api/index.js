@@ -1,0 +1,113 @@
+import axios from 'axios'
+import { ElMessage } from 'element-plus'
+import router from '../router'
+
+const api = axios.create({
+  baseURL: '/api',
+  timeout: 15000,
+})
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token')
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+
+api.interceptors.response.use(
+  (res) => {
+    const { code, message, data } = res.data
+    if (code !== 200) {
+      ElMessage.error(message || '请求失败')
+      return Promise.reject(new Error(message))
+    }
+    return data
+  },
+  (err) => {
+    const msg = err.response?.data?.message || err.message || '网络错误'
+    if (err.response?.status === 401) {
+      localStorage.removeItem('token')
+      localStorage.removeItem('userInfo')
+      router.push('/login')
+    }
+    ElMessage.error(msg)
+    return Promise.reject(err)
+  }
+)
+
+export const authApi = {
+  login: (data) => api.post('/auth/login', data),
+  register: (data) => api.post('/auth/register', data),
+  logout: () => api.post('/auth/logout'),
+  profile: () => api.get('/user/profile'),
+  updateProfile: (data) => api.put('/user/profile', data),
+  updatePassword: (data) => api.put('/user/password', data),
+}
+
+export const dashboardApi = {
+  get: () => api.get('/dashboard'),
+}
+
+export const teamApi = {
+  list: () => api.get('/teams'),
+  get: (id) => api.get(`/teams/${id}`),
+  create: (data) => api.post('/teams', data),
+  update: (id, data) => api.put(`/teams/${id}`, data),
+  delete: (id) => api.delete(`/teams/${id}`),
+  addMember: (id, data) => api.post(`/teams/${id}/members`, data),
+  removeMember: (id, userId) => api.delete(`/teams/${id}/members/${userId}`),
+  updateMemberRole: (id, userId, role) => api.put(`/teams/${id}/members/${userId}/role`, { role }),
+}
+
+export const projectApi = {
+  list: (params) => api.get('/projects', { params }),
+  get: (id) => api.get(`/projects/${id}`),
+  create: (data) => api.post('/projects', data),
+  update: (id, data) => api.put(`/projects/${id}`, data),
+  delete: (id) => api.delete(`/projects/${id}`),
+  archive: (id) => api.post(`/projects/${id}/archive`),
+  statistics: (id) => api.get(`/projects/${id}/statistics`),
+  addMember: (id, data) => api.post(`/projects/${id}/members`, data),
+  removeMember: (id, userId) => api.delete(`/projects/${id}/members/${userId}`),
+  updateMemberRole: (id, userId, role) => api.put(`/projects/${id}/members/${userId}/role`, { role }),
+}
+
+export const taskApi = {
+  list: (params) => api.get('/tasks', { params }),
+  myTasks: () => api.get('/tasks/user/tasks'),
+  get: (id) => api.get(`/tasks/${id}`),
+  create: (data) => api.post('/tasks', data),
+  update: (id, data) => api.put(`/tasks/${id}`, data),
+  updateStatus: (id, status) => api.put(`/tasks/${id}/status`, { status }),
+  delete: (id) => api.delete(`/tasks/${id}`),
+  comments: (id) => api.get(`/tasks/${id}/comments`),
+  addComment: (id, content) => api.post(`/tasks/${id}/comments`, { content }),
+  deleteComment: (id) => api.delete(`/comments/${id}`),
+}
+
+export const notificationApi = {
+  list: () => api.get('/notifications'),
+  unreadCount: () => api.get('/notifications/unread-count'),
+  markRead: (id) => api.put(`/notifications/${id}/read`),
+  readAll: () => api.put('/notifications/read-all'),
+}
+
+export const userApi = {
+  search: (q) => api.get('/users/search', { params: { q } }),
+}
+
+export const logApi = {
+  projectLogs: (projectId) => api.get(`/logs/projects/${projectId}`),
+}
+
+export const adminApi = {
+  stats: () => api.get('/admin/stats'),
+  users: () => api.get('/admin/users'),
+  updateUserStatus: (id, status) => api.put(`/admin/users/${id}/status`, { status }),
+  teams: () => api.get('/admin/teams'),
+  projects: () => api.get('/admin/projects'),
+  logs: () => api.get('/admin/logs'),
+}
+
+export default api
