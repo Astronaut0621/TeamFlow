@@ -123,6 +123,60 @@ db.exec(`
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (user_id) REFERENCES user(id)
   );
+
+  CREATE TABLE IF NOT EXISTS task_dependency (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id INTEGER NOT NULL,
+    depends_on INTEGER NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(task_id, depends_on),
+    FOREIGN KEY (task_id) REFERENCES task(id) ON DELETE CASCADE,
+    FOREIGN KEY (depends_on) REFERENCES task(id) ON DELETE CASCADE
+  );
+
+  CREATE TABLE IF NOT EXISTS risk_snapshot (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL,
+    health_score REAL NOT NULL,
+    overdue_ratio REAL DEFAULT 0,
+    blocked_ratio REAL DEFAULT 0,
+    stagnant_ratio REAL DEFAULT 0,
+    load_imbalance REAL DEFAULT 0,
+    deadline_ratio REAL DEFAULT 0,
+    unverified_ratio REAL DEFAULT 0,
+    risk_radar TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (project_id) REFERENCES project(id) ON DELETE CASCADE
+  );
+
+  CREATE TABLE IF NOT EXISTS collaboration_debt_snapshot (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL,
+    debt_score REAL NOT NULL,
+    stagnant_tasks INTEGER DEFAULT 0,
+    unanswered_questions INTEGER DEFAULT 0,
+    unassigned_tasks INTEGER DEFAULT 0,
+    blocked_unhandled INTEGER DEFAULT 0,
+    missing_deliverables INTEGER DEFAULT 0,
+    detail TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (project_id) REFERENCES project(id) ON DELETE CASCADE
+  );
+
+  CREATE TABLE IF NOT EXISTS suggestion (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL,
+    type TEXT NOT NULL,
+    title TEXT NOT NULL,
+    reason TEXT,
+    affected_tasks TEXT,
+    affected_members TEXT,
+    action_data TEXT,
+    status TEXT NOT NULL DEFAULT 'PENDING',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    resolved_at TEXT,
+    FOREIGN KEY (project_id) REFERENCES project(id) ON DELETE CASCADE
+  );
 `);
 
 module.exports = db;

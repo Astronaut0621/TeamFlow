@@ -1,5 +1,6 @@
 const db = require('../db');
 const { createNotification } = require('./notify');
+const { calcHealthScore, saveRiskSnapshot, calcCollaborationDebt, saveDebtSnapshot, generateSuggestions, saveSuggestions } = require('./risk');
 
 function markOverdueTasks() {
   const overdueTasks = db.prepare(`
@@ -66,6 +67,16 @@ function sendUpcomingDeadlineReminders() {
 function runScheduledJobs() {
   markOverdueTasks();
   sendUpcomingDeadlineReminders();
+  // 定期计算活跃项目的风险快照和协作债务
+  const activeProjects = db.prepare("SELECT id FROM project WHERE status = 'ACTIVE'").all();
+  for (const p of activeProjects) {
+    const hr = calcHealthScore(p.id);
+    saveRiskSnapshot(p.id, hr);
+    const debt = calcCollaborationDebt(p.id);
+    saveDebtSnapshot(p.id, debt);
+    const suggestions = generateSuggestions(p.id);
+    saveSuggestions(p.id, suggestions);
+  }
 }
 
 module.exports = { runScheduledJobs, markOverdueTasks, sendUpcomingDeadlineReminders };

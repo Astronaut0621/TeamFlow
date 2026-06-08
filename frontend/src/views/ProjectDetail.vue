@@ -8,6 +8,7 @@
         </el-tag>
       </template>
       <template #extra>
+        <el-button type="primary" @click="$router.push(`/projects/${route.params.id}/cockpit`)">驾驶舱</el-button>
         <template v-if="isLeader">
           <el-button v-if="project.status === 'ACTIVE'" @click="completeProject">标记完成</el-button>
           <el-button v-if="project.status !== 'ARCHIVED'" @click="showEditProject = true">编辑项目</el-button>

@@ -71,6 +71,20 @@ export const projectApi = {
   addMember: (id, data) => api.post(`/projects/${id}/members`, data),
   removeMember: (id, userId) => api.delete(`/projects/${id}/members/${userId}`),
   updateMemberRole: (id, userId, role) => api.put(`/projects/${id}/members/${userId}/role`, { role }),
+  // 风险智能
+  health: (id) => api.get(`/projects/${id}/health`),
+  riskRadar: (id) => api.get(`/projects/${id}/risk-radar`),
+  memberLoad: (id) => api.get(`/projects/${id}/member-load`),
+  taskClarity: (id) => api.get(`/projects/${id}/task-clarity`),
+  collaborationDebt: (id) => api.get(`/projects/${id}/collaboration-debt`),
+  criticalPath: (id, taskId) => api.get(`/projects/${id}/critical-path`, taskId ? { params: { taskId } } : {}),
+  suggestions: (id) => api.get(`/projects/${id}/suggestions`),
+  simulate: (id, data) => api.post(`/projects/${id}/simulations`, data),
+}
+
+export const suggestionApi = {
+  apply: (id) => api.post(`/projects/suggestions/${id}/apply`),
+  ignore: (id) => api.post(`/projects/suggestions/${id}/ignore`),
 }
 
 export const taskApi = {

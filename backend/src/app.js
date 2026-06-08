@@ -12,6 +12,7 @@ const userRoutes = require('./routes/users');
 const commentRoutes = require('./routes/comments');
 const adminRoutes = require('./routes/admin');
 const logRoutes = require('./routes/logs');
+const riskRoutes = require('./routes/risk');
 
 const app = express();
 
@@ -33,6 +34,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/comments', commentRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/logs', logRoutes);
+app.use('/api/projects', riskRoutes);
 
 app.use((err, _req, res, _next) => {
   console.error(err);

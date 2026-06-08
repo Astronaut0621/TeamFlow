@@ -18,6 +18,7 @@ const routes = [
       { path: 'teams/:id', name: 'TeamDetail', component: () => import('../views/TeamDetail.vue') },
       { path: 'projects', name: 'Projects', component: () => import('../views/Projects.vue') },
       { path: 'projects/:id', name: 'ProjectDetail', component: () => import('../views/ProjectDetail.vue') },
+      { path: 'projects/:id/cockpit', name: 'Cockpit', component: () => import('../views/Cockpit.vue') },
       { path: 'my-tasks', name: 'MyTasks', component: () => import('../views/MyTasks.vue') },
       { path: 'profile', name: 'Profile', component: () => import('../views/Profile.vue') },
       { path: 'admin', name: 'Admin', component: () => import('../views/Admin.vue'), meta: { admin: true } },
