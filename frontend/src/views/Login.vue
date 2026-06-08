@@ -66,13 +66,15 @@ const registerForm = reactive({
 })
 
 async function handleLogin() {
-  if (!loginForm.account || !loginForm.password) {
+  const account = loginForm.account.trim()
+  const password = loginForm.password
+  if (!account || !password) {
     ElMessage.warning('请填写账号和密码')
     return
   }
   loading.value = true
   try {
-    const data = await authApi.login(loginForm)
+    const data = await authApi.login({ account, password })
     userStore.setAuth(data.token, data.userInfo)
     ElMessage.success('登录成功')
     router.push('/dashboard')

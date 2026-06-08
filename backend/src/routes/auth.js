@@ -34,13 +34,18 @@ router.post('/register', (req, res) => {
 });
 
 router.post('/login', (req, res) => {
-  const { account, password } = req.body;
+  const account = req.body.account?.trim();
+  const password = req.body.password;
   if (!account || !password) return fail(res, 400, '账号和密码不能为空');
 
   const user = db.prepare(
     'SELECT * FROM user WHERE username = ? OR email = ?'
   ).get(account, account);
   if (!user || !bcrypt.compareSync(password, user.password)) {
+    const userCount = db.prepare('SELECT COUNT(*) AS c FROM user').get().c;
+    if (userCount === 0) {
+      return fail(res, 400, '系统尚未初始化，请在 backend 目录运行 npm run seed');
+    }
     return fail(res, 400, '账号或密码错误');
   }
   if (user.status !== 1) return fail(res, 403, '账号已被禁用');

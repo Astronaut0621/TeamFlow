@@ -7,13 +7,15 @@
 | 层次 | 技术 |
 |------|------|
 | 前端 | Vue 3 + Vite + Element Plus + Pinia + ECharts |
-| 后端 | Node.js + Express + SQLite |
+| 后端 | Node.js + Express + SQLite（内置 node:sqlite） |
 | 认证 | JWT |
 | 部署 | Docker + Nginx |
 
 ## 快速开始（本地）
 
 ### 后端
+
+要求 Node.js **22.5+**（使用内置 `node:sqlite`，无需编译原生模块）。
 
 ```bash
 cd backend
