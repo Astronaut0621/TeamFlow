@@ -25,8 +25,12 @@
           <span :style="{ color: col.color }">{{ col.label }}</span>
           <el-tag size="small" round>{{ getTasks(col.status).length }}</el-tag>
         </div>
-        <div v-for="task in getTasks(col.status)" :key="task.id" class="task-card">
-          <div class="title" @click="$emit('open-task', task)">{{ task.title }}</div>
+        <div v-for="task in getTasks(col.status)" :key="task.id" class="task-card" :class="{ 'critical-task': isCritical(task.id) }">
+          <div class="title" @click="$emit('open-task', task)">
+            {{ task.title }}
+            <el-tag v-if="getClarity(task.id) !== null && getClarity(task.id) < 40" type="warning" size="small" style="margin-left:4px" title="任务清晰度过低">清晰度低</el-tag>
+            <el-tag v-if="isCritical(task.id)" type="danger" size="small" style="margin-left:4px" title="关键路径任务">关键</el-tag>
+          </div>
           <div class="meta">
             <el-tag :type="priorityType(task.priority)" size="small">{{ priorityLabel(task.priority) }}</el-tag>
             <span v-if="task.assignee_name">{{ task.assignee_name }}</span>
@@ -60,7 +64,7 @@
 import { ref, watch, onMounted, computed } from 'vue'
 import { Plus } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import { taskApi } from '../api'
+import { taskApi, projectApi } from '../api'
 import { useUserStore } from '../stores/user'
 
 const props = defineProps({
@@ -77,6 +81,8 @@ const loading = ref(false)
 const tasks = ref([])
 const filterAssignee = ref(null)
 const filterPriority = ref(null)
+const criticalTaskIds = ref(new Set())
+const clarityMap = ref({})
 
 const canCreate = computed(() => !props.archived)
 
@@ -129,6 +135,30 @@ async function loadTasks() {
   }
 }
 
+function isCritical(taskId) {
+  return criticalTaskIds.value.has(taskId)
+}
+
+function getClarity(taskId) {
+  return clarityMap.value[taskId] ?? null
+}
+
+async function loadCriticalPath() {
+  try {
+    const result = await projectApi.criticalPath(props.projectId)
+    criticalTaskIds.value = new Set((result.critical_tasks || []).map(t => t.id))
+  } catch {}
+}
+
+async function loadClarity() {
+  try {
+    const result = await projectApi.taskClarity(props.projectId)
+    const map = {}
+    for (const t of (result.tasks || [])) { map[t.id] = t.clarity_score }
+    clarityMap.value = map
+  } catch {}
+}
+
 async function quickUpdateStatus(task, status) {
   const oldStatus = task.status
   task.status = status
@@ -141,8 +171,8 @@ async function quickUpdateStatus(task, status) {
   }
 }
 
-watch(() => props.projectId, loadTasks)
-onMounted(loadTasks)
+watch(() => props.projectId, () => { loadTasks(); loadCriticalPath(); loadClarity() })
+onMounted(() => { loadTasks(); loadCriticalPath(); loadClarity() })
 
 defineExpose({ loadTasks })
 </script>
@@ -168,5 +198,9 @@ defineExpose({ loadTasks })
 
 .overdue {
   color: #f56c6c;
+}
+
+.critical-task {
+  border-left: 3px solid #f56c6c !important;
 }
 </style>

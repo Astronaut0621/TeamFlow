@@ -148,7 +148,7 @@ function calcRiskRadar(projectId) {
     },
     mkRisk('COMMUNICATION','沟通风险', unanswered.map(c=>({task_id:c.task_id,reason:'评论长期未回复'})), total, unanswered.length, 200,
       '建议及时回复未处理的问题和评论'),
-    mkRisk('QUALITY','质量风险', lowClarity.map(t=>({id:t.id,title:t.title,reason:`清晰度低`})), total, lowClarity.length, 150,
+    mkRisk('QUALITY','质量风险', lowClarity.map(t=>({id:t.id,title:t.title,reason:`清晰度仅${calcTaskClarity(t).score}分`})), total, lowClarity.length, 150,
       '建议补充缺失的任务描述、验收标准和负责人'),
     {
       type:'ACTIVITY', name:'活跃风险',
@@ -272,8 +272,8 @@ function calcCollaborationDebt(projectId) {
   const stagnant = tasks.filter(t=>t.status!=='DONE'&&t.status!=='CANCELLED'&&t.updated_at<sevenDaysAgo);
   const unanswered = db.prepare(`
     SELECT c.task_id FROM comment c JOIN task t ON t.id=c.task_id AND t.project_id=?
-    WHERE c.created_at<? AND c.user_id!=t.assignee_id
-    AND NOT EXISTS (SELECT 1 FROM comment c2 WHERE c2.task_id=c.task_id AND c2.created_at>c.created_at AND c2.user_id=t.assignee_id)
+    WHERE c.created_at<? AND (t.assignee_id IS NULL OR c.user_id!=t.assignee_id)
+    AND NOT EXISTS (SELECT 1 FROM comment c2 WHERE c2.task_id=c.task_id AND c2.created_at>c.created_at AND (t.assignee_id IS NULL OR c2.user_id=t.assignee_id))
     GROUP BY c.task_id
   `).all(projectId, sevenDaysAgo);
   const unassigned = tasks.filter(t=>!t.assignee_id&&t.status!=='DONE'&&t.status!=='CANCELLED');

@@ -484,7 +484,10 @@ async function loadHealth() {
   try {
     health.value = await projectApi.health(projectId.value)
     await nextTick()
-    renderRadar()
+    // 加载风险雷达并渲染
+    const radar = await projectApi.riskRadar(projectId.value)
+    await nextTick()
+    renderRadarData(radar)
     renderHealthTrend()
   } catch {}
 }
@@ -495,12 +498,6 @@ async function loadRadar() {
     await nextTick()
     renderRadarData(radar)
   } catch {}
-}
-
-function renderRadar() {
-  projectApi.riskRadar(projectId.value).then(radar => {
-    renderRadarData(radar)
-  }).catch(() => {})
 }
 
 function renderRadarData(radar) {

@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: frontend/tasks
+title: 任务管理与看板视图
+scope:
+    - frontend/src/views/MyTasks.vue
+    - frontend/src/components/TaskBoard.vue
+    - frontend/src/components/TaskDialog.vue
+source_files: []
+depends_on: []
+related_to:
+    - path: backend

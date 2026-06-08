@@ -1,0 +1,9 @@
+schema_version: 1
+module_path: task_specs
+title: TeamFlow 项目任务规格说明书
+scope:
+    - tasks/
+source_files: []
+depends_on: []
+related_to:
+    - path: backend

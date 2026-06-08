@@ -178,6 +178,12 @@
           />
         </el-form-item>
       </el-form>
+      <div v-if="taskClarityHints.length > 0" style="padding: 0 20px 8px">
+        <el-alert type="warning" :closable="false" show-icon>
+          <template #title>任务清晰度提示</template>
+          <span>缺少以下信息：{{ taskClarityHints.join('、') }}，建议补全以提高任务质量</span>
+        </el-alert>
+      </div>
       <template #footer>
         <el-button @click="showCreateTask = false">取消</el-button>
         <el-button type="primary" @click="createTask">创建</el-button>
@@ -275,6 +281,16 @@ const taskForm = reactive({
   assigneeId: null,
   priority: 'MEDIUM',
   dueDate: '',
+})
+
+const taskClarityHints = computed(() => {
+  const hints = []
+  if (!taskForm.description?.trim()) hints.push('任务描述')
+  if (!taskForm.assigneeId && !isLeader.value) hints.push('负责人')
+  if (!taskForm.dueDate) hints.push('截止时间')
+  if (taskForm.priority === 'MEDIUM') hints.push('明确优先级')
+  if (taskForm.title?.trim().length < 4) hints.push('更明确的标题')
+  return hints
 })
 
 const projectForm = reactive({

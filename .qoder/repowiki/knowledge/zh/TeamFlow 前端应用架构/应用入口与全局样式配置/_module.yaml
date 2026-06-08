@@ -1,0 +1,10 @@
+schema_version: 1
+module_path: frontend/app_shell
+title: 应用入口与全局样式配置
+scope:
+    - frontend/src/App.vue
+    - frontend/src/main.js
+    - frontend/src/style.css
+source_files: []
+depends_on: []
+related_to: []
