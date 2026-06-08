@@ -80,6 +80,26 @@ export const projectApi = {
   criticalPath: (id, taskId) => api.get(`/projects/${id}/critical-path`, taskId ? { params: { taskId } } : {}),
   suggestions: (id) => api.get(`/projects/${id}/suggestions`),
   simulate: (id, data) => api.post(`/projects/${id}/simulations`, data),
+  // 任务一新增
+  milestones: (id) => api.get(`/projects/${id}/milestones`),
+  createMilestone: (id, data) => api.post(`/projects/${id}/milestones`, data),
+  dependencyGraph: (id) => api.get(`/projects/${id}/dependency-graph`),
+  files: (id) => api.get(`/projects/${id}/files`),
+  uploadFile: (id, data) => api.post(`/projects/${id}/files`, data),
+  events: (id, params) => api.get(`/projects/${id}/events`, { params }),
+  notes: (id) => api.get(`/projects/${id}/notes`),
+  createNote: (id, data) => api.post(`/projects/${id}/notes`, data),
+}
+
+export const milestoneApi = {
+  update: (id, data) => api.put(`/milestones/${id}`, data),
+  delete: (id) => api.delete(`/milestones/${id}`),
+}
+
+export const fileApi = {
+  versions: (id) => api.get(`/files/${id}/versions`),
+  addVersion: (id, data) => api.post(`/files/${id}/versions`, data),
+  download: (id) => api.get(`/files/${id}/download`),
 }
 
 export const suggestionApi = {
@@ -98,6 +118,14 @@ export const taskApi = {
   comments: (id) => api.get(`/tasks/${id}/comments`),
   addComment: (id, content) => api.post(`/tasks/${id}/comments`, { content }),
   deleteComment: (id) => api.delete(`/comments/${id}`),
+  // 任务依赖与验收
+  dependencies: (id) => api.get(`/tasks/${id}/dependencies`),
+  addDependency: (id, dependsOnId) => api.post(`/tasks/${id}/dependencies`, { dependsOnId }),
+  removeDependency: (id, dependencyId) => api.delete(`/tasks/${id}/dependencies/${dependencyId}`),
+  submitReview: (id) => api.post(`/tasks/${id}/submit-review`),
+  accept: (id, comment) => api.post(`/tasks/${id}/accept`, { comment }),
+  reject: (id, comment) => api.post(`/tasks/${id}/reject`, { comment }),
+  acceptanceHistory: (id) => api.get(`/tasks/${id}/acceptance-history`),
 }
 
 export const notificationApi = {

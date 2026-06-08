@@ -2,7 +2,7 @@ const express = require('express');
 const db = require('../db');
 const { auth } = require('../middleware/auth');
 const { success, fail } = require('../utils/response');
-const { isProjectMember, isProjectLeader, getProject } = require('../utils/permissions');
+const { isProjectMember, isProjectLeader, getProject, canEditTask, canModifyTaskAssignee } = require('../utils/permissions');
 const { logOperation } = require('../utils/operationLog');
 const { createNotification } = require('../utils/notify');
 
@@ -110,30 +110,51 @@ router.put('/:id', (req, res) => {
   const taskId = Number(req.params.id);
   const task = db.prepare('SELECT * FROM task WHERE id = ?').get(taskId);
   if (!task) return fail(res, 404, '任务不存在');
-  if (!isProjectLeader(task.project_id, req.user.id)) return fail(res, 403, '权限不足');
+  if (!canEditTask(task, req.user.id)) return fail(res, 403, '权限不足');
 
   const { title, description, priority, dueDate, assigneeId } = req.body;
+  if (assigneeId !== undefined && !canModifyTaskAssignee(task, req.user.id)) {
+    return fail(res, 403, '权限不足，仅项目负责人可修改任务负责人');
+  }
   if (assigneeId && !isProjectMember(task.project_id, assigneeId)) {
     return fail(res, 400, '负责人必须是项目成员');
   }
 
-  db.prepare(`
-    UPDATE task SET
-      title = COALESCE(?, title),
-      description = COALESCE(?, description),
-      priority = COALESCE(?, priority),
-      due_date = COALESCE(?, due_date),
-      assignee_id = COALESCE(?, assignee_id),
-      updated_at = datetime('now')
-    WHERE id = ?
-  `).run(
-    title?.trim() || null,
-    description ?? null,
-    priority || null,
-    dueDate ?? null,
-    assigneeId ?? null,
-    taskId
-  );
+  if (canModifyTaskAssignee(task, req.user.id) && assigneeId !== undefined) {
+    db.prepare(`
+      UPDATE task SET
+        title = COALESCE(?, title),
+        description = COALESCE(?, description),
+        priority = COALESCE(?, priority),
+        due_date = COALESCE(?, due_date),
+        assignee_id = ?,
+        updated_at = datetime('now')
+      WHERE id = ?
+    `).run(
+      title?.trim() || null,
+      description ?? null,
+      priority || null,
+      dueDate ?? null,
+      assigneeId || null,
+      taskId
+    );
+  } else {
+    db.prepare(`
+      UPDATE task SET
+        title = COALESCE(?, title),
+        description = COALESCE(?, description),
+        priority = COALESCE(?, priority),
+        due_date = COALESCE(?, due_date),
+        updated_at = datetime('now')
+      WHERE id = ?
+    `).run(
+      title?.trim() || null,
+      description ?? null,
+      priority || null,
+      dueDate ?? null,
+      taskId
+    );
+  }
 
   const updated = enrichTask(db.prepare('SELECT * FROM task WHERE id = ?').get(taskId));
   logOperation(req.user.id, 'task', taskId, 'UPDATE_TASK', updated.title);

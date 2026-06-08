@@ -65,7 +65,17 @@ docker compose exec backend npm run seed   # 首次
 
 ```bash
 cd backend
-npm test
+npm install
+npm run seed          # 首次初始化演示数据
+npm test              # 运行 API 与任务一测试
+```
+
+API 文档：启动后端后访问 http://localhost:3000/api/docs
+
+强制重新初始化演示数据：
+
+```bash
+SEED_FORCE=1 npm run seed
 ```
 
 ## 项目结构
@@ -73,6 +83,16 @@ npm test
 ```
 TeamFlow/
 ├── backend/          # Express API
+│   ├── src/
+│   │   ├── controllers/   # 请求响应层
+│   │   ├── services/      # 业务逻辑层
+│   │   ├── repositories/  # 数据访问层
+│   │   ├── events/        # 项目事件流
+│   │   ├── middleware/    # 认证与权限
+│   │   ├── routes/        # 路由注册
+│   │   ├── swagger/       # OpenAPI 文档
+│   │   └── db/            # 数据库 schema 与迁移
+│   └── test/
 ├── frontend/         # Vue 3 前端
 ├── docker-compose.yml
 ├── project.md        # 项目说明
@@ -86,9 +106,17 @@ TeamFlow/
 | 认证 | `/api/auth/*`, `/api/user/*` |
 | 团队 | `/api/teams` |
 | 项目 | `/api/projects` |
+| 里程碑 | `/api/projects/:id/milestones`, `/api/milestones/:id` |
 | 任务 | `/api/tasks` |
+| 任务依赖 | `/api/tasks/:id/dependencies`, `/api/projects/:id/dependency-graph` |
+| 任务验收 | `/api/tasks/:id/submit-review`, `/accept`, `/reject` |
+| 文件 | `/api/projects/:id/files`, `/api/files/:id/*` |
+| 事件流 | `/api/projects/:id/events` |
+| 项目纪要 | `/api/projects/:id/notes` |
 | 通知 | `/api/notifications` |
+| 风险统计 | `/api/projects/:id/health`, `/risk-radar`, ... |
 | 日志 | `/api/logs/projects/:id` |
 | 管理 | `/api/admin/*` |
+| 文档 | `/api/docs`, `/api/openapi.json` |
 
 完整设计见设计手册。

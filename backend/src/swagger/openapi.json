@@ -1,0 +1,184 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "TeamFlow API",
+    "description": "TeamFlow 小组任务与协作管理平台 API 文档",
+    "version": "0.3.0"
+  },
+  "servers": [{ "url": "/api", "description": "API 根路径" }],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "ApiResponse": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer", "example": 200 },
+          "message": { "type": "string", "example": "success" },
+          "data": { "nullable": true }
+        }
+      }
+    }
+  },
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["系统"],
+        "summary": "健康检查",
+        "security": [],
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": ["认证"],
+        "summary": "用户登录",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["account", "password"],
+                "properties": {
+                  "account": { "type": "string" },
+                  "password": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "登录成功" }, "400": { "description": "参数错误" } }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": ["认证"],
+        "summary": "用户注册",
+        "security": [],
+        "responses": { "200": { "description": "注册成功" } }
+      }
+    },
+    "/auth/logout": {
+      "post": { "tags": ["认证"], "summary": "退出登录", "responses": { "200": { "description": "OK" } } }
+    },
+    "/user/profile": {
+      "get": { "tags": ["用户"], "summary": "获取个人资料", "responses": { "200": { "description": "OK" }, "401": { "description": "未登录" } } },
+      "put": { "tags": ["用户"], "summary": "更新个人资料", "responses": { "200": { "description": "OK" } } }
+    },
+    "/teams": {
+      "get": { "tags": ["团队"], "summary": "团队列表", "responses": { "200": { "description": "OK" } } },
+      "post": { "tags": ["团队"], "summary": "创建团队", "responses": { "200": { "description": "OK" }, "403": { "description": "权限不足" } } }
+    },
+    "/projects": {
+      "get": { "tags": ["项目"], "summary": "项目列表", "responses": { "200": { "description": "OK" } } },
+      "post": { "tags": ["项目"], "summary": "创建项目", "responses": { "200": { "description": "OK" }, "403": { "description": "权限不足" } } }
+    },
+    "/projects/{id}": {
+      "get": {
+        "tags": ["项目"],
+        "summary": "项目详情",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" }, "403": { "description": "权限不足" }, "404": { "description": "不存在" } }
+      }
+    },
+    "/projects/{id}/milestones": {
+      "get": {
+        "tags": ["里程碑"],
+        "summary": "里程碑列表",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" }, "403": { "description": "权限不足" } }
+      },
+      "post": {
+        "tags": ["里程碑"],
+        "summary": "创建里程碑",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" }, "422": { "description": "业务规则不满足" } }
+      }
+    },
+    "/milestones/{id}": {
+      "put": { "tags": ["里程碑"], "summary": "更新里程碑", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" } } },
+      "delete": { "tags": ["里程碑"], "summary": "删除里程碑", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" } } }
+    },
+    "/tasks": {
+      "get": { "tags": ["任务"], "summary": "任务列表", "responses": { "200": { "description": "OK" } } },
+      "post": { "tags": ["任务"], "summary": "创建任务", "responses": { "200": { "description": "OK" }, "403": { "description": "权限不足" } } }
+    },
+    "/tasks/{id}/dependencies": {
+      "get": { "tags": ["任务依赖"], "summary": "任务依赖列表", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" } } },
+      "post": {
+        "tags": ["任务依赖"],
+        "summary": "添加前置任务",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" }, "409": { "description": "循环依赖或重复" } }
+      }
+    },
+    "/tasks/{id}/dependencies/{dependencyId}": {
+      "delete": { "tags": ["任务依赖"], "summary": "删除依赖", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }, { "name": "dependencyId", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" } } }
+    },
+    "/projects/{id}/dependency-graph": {
+      "get": { "tags": ["任务依赖"], "summary": "项目依赖图", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" } } }
+    },
+    "/tasks/{id}/submit-review": {
+      "post": { "tags": ["任务验收"], "summary": "提交验收", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" }, "422": { "description": "状态不允许" } } }
+    },
+    "/tasks/{id}/accept": {
+      "post": { "tags": ["任务验收"], "summary": "验收通过", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" }, "403": { "description": "权限不足" } } }
+    },
+    "/tasks/{id}/reject": {
+      "post": { "tags": ["任务验收"], "summary": "验收驳回", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" }, "400": { "description": "缺少驳回原因" } } }
+    },
+    "/projects/{id}/files": {
+      "get": { "tags": ["文件"], "summary": "项目文件列表", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" }, "403": { "description": "权限不足" } } },
+      "post": { "tags": ["文件"], "summary": "上传文件", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" } } }
+    },
+    "/files/{id}/download": {
+      "get": { "tags": ["文件"], "summary": "下载文件", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" }, "403": { "description": "权限不足" } } }
+    },
+    "/files/{id}/versions": {
+      "get": { "tags": ["文件"], "summary": "文件版本列表", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" } } },
+      "post": { "tags": ["文件"], "summary": "新增文件版本", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" } } }
+    },
+    "/projects/{id}/events": {
+      "get": { "tags": ["事件流"], "summary": "项目事件流", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" } } }
+    },
+    "/projects/{id}/health": {
+      "get": { "tags": ["风险统计"], "summary": "项目健康分", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" } } }
+    },
+    "/projects/{id}/risk-radar": {
+      "get": { "tags": ["风险统计"], "summary": "协作风险雷达", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" } } }
+    },
+    "/projects/{id}/collaboration-debt": {
+      "get": { "tags": ["风险统计"], "summary": "协作债务", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" } } }
+    },
+    "/admin/stats": {
+      "get": { "tags": ["管理后台"], "summary": "系统统计", "responses": { "200": { "description": "OK" }, "403": { "description": "权限不足" } } }
+    },
+    "/dashboard": {
+      "get": { "tags": ["工作台"], "summary": "工作台数据", "responses": { "200": { "description": "OK" }, "401": { "description": "未登录" } } }
+    }
+  },
+  "tags": [
+    { "name": "系统" },
+    { "name": "认证" },
+    { "name": "用户" },
+    { "name": "团队" },
+    { "name": "项目" },
+    { "name": "任务" },
+    { "name": "里程碑" },
+    { "name": "任务依赖" },
+    { "name": "任务验收" },
+    { "name": "文件" },
+    { "name": "事件流" },
+    { "name": "风险统计" },
+    { "name": "管理后台" },
+    { "name": "工作台" }
+  ]
+}

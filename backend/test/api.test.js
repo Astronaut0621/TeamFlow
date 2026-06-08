@@ -1,15 +1,24 @@
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
+const path = require('path');
+const fs = require('fs');
+const { execSync } = require('node:child_process');
+
+const testDbPath = path.join(__dirname, '../data/test-api.db');
+if (fs.existsSync(testDbPath)) fs.unlinkSync(testDbPath);
+process.env.DB_PATH = testDbPath;
+process.env.SEED_FORCE = '1';
+execSync('node src/seed.js', { cwd: path.join(__dirname, '..'), stdio: 'pipe' });
 
 const app = require('../src/app');
 
 let server;
 let baseUrl;
 
-function request(method, path, body, token) {
+function request(method, urlPath, body, token) {
   return new Promise((resolve, reject) => {
-    const url = new URL(path, baseUrl);
+    const url = new URL(urlPath, baseUrl);
     const data = body ? JSON.stringify(body) : null;
     const req = http.request(
       url,
@@ -92,4 +101,12 @@ describe('TeamFlow API', () => {
   });
 });
 
-after(() => new Promise((resolve) => server.close(resolve)));
+after(() => {
+  const db = require('../src/db');
+  return new Promise((resolve) => {
+    server.close(() => {
+      try { db.close(); } catch { /* ignore */ }
+      resolve();
+    });
+  });
+});

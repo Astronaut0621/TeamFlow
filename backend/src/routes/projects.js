@@ -73,9 +73,11 @@ router.get('/', (req, res) => {
 
 router.get('/:id', (req, res) => {
   const projectId = Number(req.params.id);
+  const raw = getProject(projectId);
+  if (!raw) return fail(res, 404, '项目不存在');
   if (!isProjectMember(projectId, req.user.id)) return fail(res, 403, '权限不足');
 
-  const project = enrichProject(getProject(projectId));
+  const project = enrichProject(raw);
   const members = db.prepare(`
     SELECT pm.*, u.username, u.email, u.avatar
     FROM project_member pm JOIN user u ON u.id = pm.user_id
